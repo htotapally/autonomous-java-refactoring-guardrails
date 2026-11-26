@@ -10,14 +10,14 @@ from fix_imports import auto_fix_imports
 os.environ["OLLAMA_API_BASE"] = "http://192.168.1.171:11434"
 os.environ["JAVA_HOME"] = r"C:\Users\htota\.p2\pool\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_21.0.10.v20260205-0638\jre"
 
-OLLAMA_URL = "http://192.168.1"
-PLANNER_MODEL = "qwen2.5-coder3b-8k"
+OLLAMA_URL = "http://192.168.1.171:11434/api/generate"
+PLANNER_MODEL = "qwen2.5-coder3b-8k:latest"
 AIDER_MODEL = "ollama/qwen2.5-coder3b-8k"
 MAX_ATTEMPTS = 3
 
 def plan_and_seed_files():
     """Dynamically asks the Jetson which Maven files to create based on logs + conventions."""
-    log_text = Path("logs/app.log").read_text(encoding="utf-8", errors="ignore")[-2000:]
+    log_text = Path("captured-runtime.log").read_text(encoding="utf-8", errors="ignore")[-2000:]
     conventions = Path(".aider.conventions.md").read_text(encoding="utf-8")
 
     prompt = (
@@ -99,7 +99,6 @@ def autonomous_refactor():
             "--map-tokens", "0",
             "--no-suggest-shell-commands",
             "--no-detect-urls",
-            "--read", "pom.xml",
             "--read", ".aider.conventions.md",
             "--read", "captured-runtime.log",
             "--message", prompt,

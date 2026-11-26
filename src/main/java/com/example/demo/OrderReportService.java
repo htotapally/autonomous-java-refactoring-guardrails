@@ -1,7 +1,9 @@
-package com.example.demo.report;
+package com.example.demo;
 
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
-import org.springframework.retry.annotation.Retryable;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -9,18 +11,18 @@ public class OrderReportService {
 
     private final OrderReportRepository orderReportRepository;
 
+    @Autowired
     public OrderReportService(OrderReportRepository orderReportRepository) {
         this.orderReportRepository = orderReportRepository;
     }
 
-    @Retryable(value = {DataAccessException.class}, maxAttempts = 3)
     public List<OrderSummary> getOrdersByRegion(String region) {
         try {
             return orderReportRepository.getOrdersByRegion(region);
+        } catch (TransientDataAccessException e) {
+            throw e; // Rethrow transient exceptions to allow retries
         } catch (DataAccessException e) {
-            throw new OrderQueryException("Failed to fetch orders for region: " + region, e);
+            throw new OrderQueryException("Failed to query orders for region: " + region, e); // Wrap non-transient exceptions
         }
     }
-
-    // Other methods...
 }

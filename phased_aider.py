@@ -1,3 +1,4 @@
+import sys
 import os
 import re
 import json
@@ -9,12 +10,14 @@ from fix_imports import auto_fix_imports
 
 os.environ["JAVA_HOME"] = r"C:\Users\htota\.p2\pool\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_21.0.10.v20260205-0638\jre"
 
+AIDER_BIN = r"C:\Users\htota\.local\bin\aider.exe"
+assert Path(AIDER_BIN).exists(), f"Missing Aider binary: {AIDER_BIN}"
 LOCAL_OLLAMA = "http://localhost:11434"
 JETSON_OLLAMA = "http://192.168.1.171:11434"
 
-PLANNER_MODEL = "gemma3:12b"                    # Phase 0 on 64GB Workstation
+PLANNER_MODEL = "qwen2.5-coder:14b"                    # Phase 0 on 64GB Workstation
 EDGE_CODER_MODEL = "ollama/qwen2.5-coder3b-8k"  # Attempt 1 on Jetson GPU
-HEAVY_CODER_MODEL = "ollama/qwen2.5:7b"         # Attempt 2+ Escalation on 64GB Workstation
+HEAVY_CODER_MODEL = "ollama/qwen2.5-coder:14b"         # Attempt 2+ Escalation on 64GB Workstation
 
 def sanitize():
     stray = Path("path/to")
@@ -28,7 +31,7 @@ def sanitize():
 def run_maven(goal: str) -> tuple[bool, str]:
     sanitize()
     auto_fix_imports("src")
-    res = subprocess.run(["cmd", "/c", "mvnw.cmd", goal], capture_output=True, text=True)
+    res = subprocess.run(["cmd", "/c", "mvnw.cmd", goal], capture_output=True, encoding="utf-8", errors="replace")
     if res.returncode == 0:
         return True, res.stdout
     errors = [
@@ -67,11 +70,11 @@ def generate_dynamic_plan() -> list[dict]:
             "prompt": prompt,
             "format": "json",
             "stream": False,
-            "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": 2048},
+            "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": 1024},
         }).encode("utf-8"),
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=300) as resp:
+    with urllib.request.urlopen(req, timeout=600) as resp:
         data = json.loads(json.loads(resp.read().decode("utf-8"))["response"])
     return data.get("phases", [])
 
@@ -85,7 +88,7 @@ def invoke_aider_single_file(target_file: str, read_files: list[str], instructio
         f"FORMAT RULE: Output `{target_file}` on the exact line immediately before ```java"
     )
     subprocess.run([
-        "aider",
+        AIDER_BIN,
         "--model", model,
         "--edit-format", "whole",
         "--map-tokens", "0",
