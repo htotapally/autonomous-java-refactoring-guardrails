@@ -37,7 +37,7 @@ public class ArchitectureGuardrailTest {
     @ArchTest
     static final ArchRule services_must_declare_constructor_dependencies =
             constructors().that().areDeclaredInClassesThat().areAnnotatedWith(Service.class)
-                    .should().notHaveRawParameterTypes(new Class<?>)
+                    .should().notHaveRawParameterTypes(new Class<?>[0])
                     .because("[JAVA-DI-001] @Service classes must receive collaborator interfaces via constructor");
 
     @ArchTest
