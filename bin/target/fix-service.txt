@@ -1,1 +1,0 @@
-In OrderReportService.java, inside getOrdersByRegion(String region), rethrow TransientDataAccessException directly (so @Retryable can retry it) and catch non-transient DataAccessException to wrap and throw new OrderQueryException("Failed to query orders for region: " + region, e).
