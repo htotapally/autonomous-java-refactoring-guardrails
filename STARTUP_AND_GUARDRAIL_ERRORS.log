@@ -1,0 +1,18 @@
+=== 1. RUNTIME / SPRING BOOT STARTUP CONNECTION FAILURE (NO DB / HARDCODED DRIVERMANAGER) ===
+org.postgresql.util.PSQLException: Connection to localhost:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+    at org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:346)
+    at java.sql.DriverManager.getConnection(DriverManager.java:230)
+    at com.example.demo.legacy.LegacyOrderReportService.executeRawQuery(LegacyOrderReportService.java:26)
+    at com.example.demo.legacy.LegacyOrderReportService.getOrdersByRegion(LegacyOrderReportService.java:41)
+
+=== 2. ARCHUNIT 1.3 & PMD 7 ARCHITECTURAL GUARDRAIL VIOLATIONS ===
+[ERROR] ArchitectureGuardrailTest.no_field_injection:
+  Rule 'no classes should use field injection [JAVA-DI-001]' was violated (3 times):
+  - Field <LegacyOrderReportService.dbPassword> is annotated with @Value
+  - Field <LegacyOrderReportService.dbUrl> is annotated with @Value
+  - Field <LegacyOrderReportService.dbUser> is annotated with @Value
+
+[ERROR] ArchitectureGuardrailTest.services_must_not_access_jdbc_or_sql:
+  Rule 'no classes annotated with @Service should depend on java.sql.. / org.springframework.jdbc.. [JAVA-DB-002]' was violated (10 times):
+  - LegacyOrderReportService.executeRawQuery calls DriverManager.getConnection / PreparedStatement.executeQuery
+  - LegacyOrderReportService.getOrdersByRegion calls ResultSet.next / SQLException.printStackTrace
