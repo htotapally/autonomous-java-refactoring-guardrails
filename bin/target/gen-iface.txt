@@ -1,1 +1,0 @@
-Write the COMPLETE Java interface OrderReportRepository in package com.example.demo with method List<OrderSummary> getOrdersByRegion(String region);. Output src/main/java/com/example/demo/OrderReportRepository.java on the exact line immediately before ```java.
