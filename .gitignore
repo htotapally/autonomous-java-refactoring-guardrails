@@ -3,3 +3,7 @@
 *.class
 target/
 .jar-class-index.json
+
+*.class
+target/
+.jar-class-index.json
