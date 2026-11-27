@@ -1,1 +1,5 @@
 .aider*
+
+*.class
+target/
+.jar-class-index.json
