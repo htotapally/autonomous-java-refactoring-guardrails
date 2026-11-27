@@ -1,72 +1,63 @@
 package com.example.demo;
 
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+
+import org.springframework.dao.TransientDataAccessException;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.dao.DataAccessException;
+import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.assertj.core.api.Assert;
 import org.springframework.dao.DataRetrievalFailureException;
 import org.springframework.dao.QueryTimeoutException;
-import static org.mockito.Mockito.when;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.List;
-import org.junit.jupiter.api.Test;
-import org.springframework.retry.annotation.Retryable;
-import org.springframework.retry.support.RetryTemplate;
 
 @ExtendWith(MockitoExtension.class)
 public class OrderReportServiceTest {
 
     @Mock
-    private OrderReportRepository orderReportRepository;
+    private OrderReportRepository repository;
 
     @InjectMocks
     private OrderReportService orderReportService;
 
+    @BeforeEach
+    public void setUp() {
+        }
+
     @Test
-    public void testGetOrdersByRegion() {
-        // Arrange
-        String region = "North America";
-        List<OrderSummary> expectedOrders = List.of(
-                new OrderSummary(1L, "John Doe", 234.56),
-                new OrderSummary(2L, "Jane Smith", 789.01)
-        );
+    public void testNormalDelegation() throws DataAccessException, TransientDataAccessException {
+        when(repository.query("North")).thenReturn(List.of(new OrderSummary(1L, "Alice", 150.0)));
 
-        when(orderReportRepository.getOrdersByRegion(region)).thenReturn(expectedOrders);
-
-        // Act
-        List<OrderSummary> actualOrders = orderReportService.getOrdersByRegion(region);
-
-        // Assert
-        assertEquals(expectedOrders, actualOrders);
+        List<OrderSummary> result = orderReportService.getOrdersByRegion("North");
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).id());
+        assertEquals("Alice", result.get(0).customerName());
+        assertEquals(150.0, result.get(0).totalAmount(), 0.0);
     }
 
     @Test
-    public void testGetOrdersByRegionWithTransientRetry() {
-        // Arrange
-        String region = "South";
-        List<OrderSummary> expectedOrders = List.of(
-                new OrderSummary(1L, "John Doe", 234.56),
-                new OrderSummary(2L, "Jane Smith", 789.01)
-        );
+    public void testTransientQueryTimeoutException() {
+        when(repository.query("South")).thenThrow(new QueryTimeoutException("timeout"));
 
-        when(orderReportRepository.getOrdersByRegion(region)).thenThrow(new QueryTimeoutException("Transient error"))
-                                                           .thenReturn(expectedOrders);
-
-        // Act and Assert
-        assertThrows(QueryTimeoutException.class, () -> orderReportService.getOrdersByRegion(region));
+        assertThrows(QueryTimeoutException.class, () -> orderReportService.getOrdersByRegion("South"));
     }
 
     @Test
-    public void testGetOrdersByRegionThrowsOrderQueryException() {
-        // Arrange
-        String region = "North America";
-        when(orderReportRepository.getOrdersByRegion(region)).thenThrow(new DataRetrievalFailureException("DB error"));
+    public void testNonTransientDataRetrievalFailureException() throws DataAccessException, TransientDataAccessException {
+        when(repository.query("East")).thenThrow(new DataRetrievalFailureException("Failed to query orders") {
+            @Override
+            public String getMessage() {
+                return "Failed to query orders";
+            }
+        });
 
-        // Act and Assert
-        assertThrows(OrderQueryException.class, () -> orderReportService.getOrdersByRegion(region));
+        assertThrows(OrderQueryException.class, () -> orderReportService.getOrdersByRegion("East"));
     }
 }

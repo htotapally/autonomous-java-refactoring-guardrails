@@ -1,0 +1,75 @@
+-------------------------------------------------------------------------------
+Test set: com.example.demo.architecture.ArchitectureGuardrailTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 1.615 s <<< FAILURE! -- in com.example.demo.architecture.ArchitectureGuardrailTest
+com.example.demo.architecture.ArchitectureGuardrailTest.no_field_injection -- Time elapsed: 1.580 s <<< FAILURE!
+java.lang.AssertionError: 
+Architecture Violation [Priority: MEDIUM] - Rule 'no classes should use field injection, because field injection is considered harmful; use constructor injection or setter injection instead; see https://stackoverflow.com/q/39890849 for detailed explanations, because [JAVA-DI-001] Use constructor injection so collaborators can be mocked' was violated (3 times):
+Field <com.example.demo.legacy.LegacyOrderReportService.dbPassword> is annotated with @Value in (LegacyOrderReportService.java:0)
+Field <com.example.demo.legacy.LegacyOrderReportService.dbUrl> is annotated with @Value in (LegacyOrderReportService.java:0)
+Field <com.example.demo.legacy.LegacyOrderReportService.dbUser> is annotated with @Value in (LegacyOrderReportService.java:0)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:167)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:150)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.example.demo.architecture.ArchitectureGuardrailTest.services_must_not_access_jdbc_or_sql -- Time elapsed: 0.020 s <<< FAILURE!
+java.lang.AssertionError: 
+Architecture Violation [Priority: MEDIUM] - Rule 'no classes that are annotated with @Service should depend on classes that reside in any package ['java.sql..', 'javax.sql..', 'org.springframework.jdbc..'], because [JAVA-DB-002] Extract JDBC into a constructor-injected @Repository collaborator' was violated (10 times):
+Method <com.example.demo.legacy.LegacyOrderReportService.executeRawQuery(java.lang.String)> calls method <java.sql.Connection.prepareStatement(java.lang.String)> in (LegacyOrderReportService.java:27)
+Method <com.example.demo.legacy.LegacyOrderReportService.executeRawQuery(java.lang.String)> calls method <java.sql.DriverManager.getConnection(java.lang.String, java.lang.String, java.lang.String)> in (LegacyOrderReportService.java:26)
+Method <com.example.demo.legacy.LegacyOrderReportService.executeRawQuery(java.lang.String)> calls method <java.sql.PreparedStatement.executeQuery()> in (LegacyOrderReportService.java:30)
+Method <com.example.demo.legacy.LegacyOrderReportService.executeRawQuery(java.lang.String)> calls method <java.sql.PreparedStatement.setString(int, java.lang.String)> in (LegacyOrderReportService.java:29)
+Method <com.example.demo.legacy.LegacyOrderReportService.executeRawQuery(java.lang.String)> has return type <java.sql.ResultSet> in (LegacyOrderReportService.java:0)
+Method <com.example.demo.legacy.LegacyOrderReportService.getOrdersByRegion(java.lang.String)> calls method <java.sql.ResultSet.getDouble(java.lang.String)> in (LegacyOrderReportService.java:46)
+Method <com.example.demo.legacy.LegacyOrderReportService.getOrdersByRegion(java.lang.String)> calls method <java.sql.ResultSet.getLong(java.lang.String)> in (LegacyOrderReportService.java:44)
+Method <com.example.demo.legacy.LegacyOrderReportService.getOrdersByRegion(java.lang.String)> calls method <java.sql.ResultSet.getString(java.lang.String)> in (LegacyOrderReportService.java:45)
+Method <com.example.demo.legacy.LegacyOrderReportService.getOrdersByRegion(java.lang.String)> calls method <java.sql.ResultSet.next()> in (LegacyOrderReportService.java:42)
+Method <com.example.demo.legacy.LegacyOrderReportService.getOrdersByRegion(java.lang.String)> calls method <java.sql.SQLException.printStackTrace()> in (LegacyOrderReportService.java:51)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:167)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:150)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.example.demo.architecture.ArchitectureGuardrailTest.services_must_declare_constructor_dependencies -- Time elapsed: 0.002 s <<< FAILURE!
+java.lang.AssertionError: 
+Architecture Violation [Priority: MEDIUM] - Rule 'constructors that are declared in classes that are annotated with @Service should not have raw parameter types [], because [JAVA-DI-001] @Service classes must receive collaborator interfaces via constructor' was violated (1 times):
+Constructor <com.example.demo.legacy.LegacyOrderReportService.<init>()> has raw parameter types [] in (LegacyOrderReportService.java:11)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:167)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:150)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.example.demo.architecture.ArchitectureGuardrailTest.no_standard_streams -- Time elapsed: 0.003 s <<< FAILURE!
+java.lang.AssertionError: 
+Architecture Violation [Priority: MEDIUM] - Rule 'no classes should access standard streams, because [JAVA-RES-003] Use SLF4J Logger instead of System.out or e.printStackTrace()' was violated (2 times):
+Method <com.example.demo.legacy.LegacyOrderReportService.executeRawQuery(java.lang.String)> gets field <java.lang.System.out> in (LegacyOrderReportService.java:32)
+Method <com.example.demo.legacy.LegacyOrderReportService.getOrdersByRegion(java.lang.String)> calls method <java.sql.SQLException.printStackTrace()> in (LegacyOrderReportService.java:51)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.assertNoViolation(ArchRule.java:94)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:86)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:167)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:150)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.example.demo.architecture.ArchitectureGuardrailTest.repository_layer_must_exist -- Time elapsed: 0.002 s <<< FAILURE!
+java.lang.AssertionError: Rule 'classes that are annotated with @Repository should have simple name ending with 'Repository', because [JAVA-DB-002] Persistence logic must reside in a dedicated @Repository class' failed to check any classes. This means either that no classes have been passed to the rule at all, or that no classes passed to the rule matched the `that()` clause. To allow rules being evaluated without checking any classes you can either use `ArchRule.allowEmptyShould(true)` on a single rule or set the configuration property `archRule.failOnEmptyShould = false` to change the behavior globally.
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.verifyNoEmptyShouldIfEnabled(ArchRule.java:201)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.evaluate(ArchRule.java:181)
+	at com.tngtech.archunit.lang.ArchRule$Assertions.check(ArchRule.java:84)
+	at com.tngtech.archunit.lang.ArchRule$Factory$SimpleArchRule.check(ArchRule.java:165)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:167)
+	at com.tngtech.archunit.junit.internal.ArchUnitTestDescriptor$ArchUnitRuleDescriptor.execute(ArchUnitTestDescriptor.java:150)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

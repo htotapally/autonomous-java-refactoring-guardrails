@@ -1,0 +1,39 @@
+-------------------------------------------------------------------------------
+Test set: com.example.demo.report.OrderReportServiceTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 1.765 s <<< FAILURE! -- in com.example.demo.report.OrderReportServiceTest
+com.example.demo.report.OrderReportServiceTest.testGetOrdersByRegionTransientFailure -- Time elapsed: 0.087 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected com.example.demo.report.OrderQueryException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.example.demo.report.OrderReportServiceTest.testGetOrdersByRegionTransientFailure(OrderReportServiceTest.java:57)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.example.demo.report.OrderReportServiceTest.testGetOrdersByRegionSuccess -- Time elapsed: 0.039 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <[OrderSummary[id=1, customerName=Alice, totalAmount=100.5], OrderSummary[id=2, customerName=Bob, totalAmount=200.75]]> but was: <[]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.example.demo.report.OrderReportServiceTest.testGetOrdersByRegionSuccess(OrderReportServiceTest.java:50)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+com.example.demo.report.OrderReportServiceTest.testGetOrdersByRegionNonTransientFailure -- Time elapsed: 0.008 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected org.springframework.dao.DataRetrievalFailureException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.example.demo.report.OrderReportServiceTest.testGetOrdersByRegionNonTransientFailure(OrderReportServiceTest.java:64)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

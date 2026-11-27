@@ -1,28 +1,30 @@
 package com.example.demo;
 
-import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
+
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.annotation.Backoff;
 import org.springframework.dao.TransientDataAccessException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 public class OrderReportService {
 
-    private final OrderReportRepository orderReportRepository;
+    private final OrderReportRepository repository;
 
-    @Autowired
-    public OrderReportService(OrderReportRepository orderReportRepository) {
-        this.orderReportRepository = orderReportRepository;
+    public OrderReportService(OrderReportRepository repository) {
+        this.repository = repository;
     }
 
-    public List<OrderSummary> getOrdersByRegion(String region) {
+    @Retryable(retryFor = TransientDataAccessException.class, maxAttempts = 3, backoff = @Backoff(delay = 200))
+    public List<OrderSummary> getOrdersByRegion(String region) throws OrderQueryException {
         try {
-            return orderReportRepository.getOrdersByRegion(region);
+            return repository.query(region);
         } catch (TransientDataAccessException e) {
-            throw e; // Rethrow transient exceptions to allow retries
+            throw e; // Rethrow transient exceptions directly
         } catch (DataAccessException e) {
-            throw new OrderQueryException("Failed to query orders for region: " + region, e); // Wrap non-transient exceptions
+            throw new OrderQueryException("Failed to query orders for region: " + region, e);
         }
     }
 }

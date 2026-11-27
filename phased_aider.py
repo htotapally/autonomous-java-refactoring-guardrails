@@ -16,10 +16,13 @@ LOCAL_OLLAMA = "http://localhost:11434"
 JETSON_OLLAMA = "http://192.168.1.171:11434"
 
 PLANNER_MODEL = "qwen2.5-coder:14b"                    # Phase 0 on 64GB Workstation
-EDGE_CODER_MODEL = "ollama/qwen2.5-coder3b-8k"  # Attempt 1 on Jetson GPU
+EDGE_CODER_MODEL = "ollama/qwen2.5-coder:7b"  # Attempt 1 on Jetson GPU
 HEAVY_CODER_MODEL = "ollama/qwen2.5-coder:14b"         # Attempt 2+ Escalation on 64GB Workstation
 
 def sanitize():
+    for f in Path(".").iterdir():
+        if f.is_file() and f.suffix == "" and f.name not in ("mvnw", "LICENSE", "Dockerfile"):
+            f.unlink(missing_ok=True)
     stray = Path("path/to")
     if stray.exists():
         for f in stray.rglob("*.java"):
@@ -31,6 +34,12 @@ def sanitize():
 def run_maven(goal: str) -> tuple[bool, str]:
     sanitize()
     auto_fix_imports("src")
+    empty_files = [
+        p.as_posix() for p in Path("src/main/java").rglob("*.java")
+        if not re.search(r"\bpublic\s+(?:final\s+|abstract\s+)?(?:class|interface|record|enum)\s+\w+", p.read_text(encoding="utf-8-sig"))
+    ]
+    if empty_files:
+        return False, "Empty Java files missing public type declaration: " + ", ".join(empty_files)
     res = subprocess.run(["cmd", "/c", "mvnw.cmd", goal], capture_output=True, encoding="utf-8", errors="replace")
     if res.returncode == 0:
         return True, res.stdout
@@ -87,6 +96,7 @@ def invoke_aider_single_file(target_file: str, read_files: list[str], instructio
         f"Requirements:\n{instructions}\n\n"
         f"FORMAT RULE: Output `{target_file}` on the exact line immediately before ```java"
     )
+    Path("target").mkdir(exist_ok=True); Path("target/aider-prompt.txt").write_text(prompt, encoding="utf-8")
     subprocess.run([
         AIDER_BIN,
         "--model", model,
@@ -96,7 +106,7 @@ def invoke_aider_single_file(target_file: str, read_files: list[str], instructio
         "--no-detect-urls",
         "--no-show-model-warnings",
         *read_flags,
-        "--message", prompt,
+        "--message-file", str(Path("target/aider-prompt.txt")),
         "--yes",
         "--no-auto-commits",
         target_file,
@@ -127,7 +137,9 @@ def execute_phased_refactoring():
         for rel in target_files:
             p = Path(rel)
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.touch(exist_ok=True)
+            if not p.exists() or p.stat().st_size == 0:
+                pkg = p.parent.as_posix().split("/java/", 1)[1].replace("/", ".")
+                p.write_text(f"package {pkg};\n\npublic class {p.stem} {{\n    // TODO: implement\n}}\n", encoding="utf-8")
 
         base_instructions = step.get("instructions", "")
 

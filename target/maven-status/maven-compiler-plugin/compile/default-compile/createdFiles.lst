@@ -1,0 +1,5 @@
+com\example\demo\OrderSummary.class
+com\example\demo\OrderReportRepository.class
+com\example\demo\OrderQueryException.class
+com\example\demo\OrderReportService.class
+com\example\demo\JdbcOrderReportRepository.class

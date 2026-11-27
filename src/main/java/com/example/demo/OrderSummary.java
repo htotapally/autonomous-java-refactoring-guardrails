@@ -1,3 +1,6 @@
 package com.example.demo;
 
-public record OrderSummary(long id, String customerName, double totalAmount) {}
+import java.util.Map;
+
+public record OrderSummary(Long id, String customerName, double totalAmount) {
+}
