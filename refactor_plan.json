@@ -1,0 +1,61 @@
+[
+  {
+    "step": 1,
+    "name": "Extract Domain Models",
+    "gate": "compile",
+    "targets": [
+      "src/main/java/com/example/demo/domain/OrderSummary.java",
+      "src/main/java/com/example/demo/domain/OrderPersistenceException.java"
+    ],
+    "instructions": {
+      "src/main/java/com/example/demo/domain/OrderSummary.java": "Create a record type for OrderSummary with fields id, customerName, and totalAmount.",
+      "src/main/java/com/example/demo/domain/OrderPersistenceException.java": "Create a custom RuntimeException class for order persistence exceptions."
+    }
+  },
+  {
+    "step": 2,
+    "name": "Isolate Repository Layer",
+    "gate": "compile",
+    "targets": [
+      "src/main/java/com/example/demo/repository/OrderRepository.java",
+      "src/main/java/com/example/demo/repository/JdbcOrderRepository.java"
+    ],
+    "instructions": {
+      "src/main/java/com/example/demo/repository/OrderRepository.java": "Create an interface OrderRepository with a method List<OrderSummary> getOrdersByRegion(String region).",
+      "src/main/java/com/example/demo/repository/JdbcOrderRepository.java": "Implement OrderRepository using JdbcOrderRepository. Use NamedParameterJdbcTemplate for database access."
+    }
+  },
+  {
+    "step": 3,
+    "name": "Refactor Service Layer",
+    "gate": "compile",
+    "targets": [
+      "src/main/java/com/example/demo/service/OrderService.java"
+    ],
+    "instructions": {
+      "src/main/java/com/example/demo/service/OrderService.java": "Create an OrderService class with a constructor that takes OrderRepository as a parameter. Implement getOrdersByRegion(String region) method."
+    }
+  },
+  {
+    "step": 4,
+    "name": "Decompose Legacy Service",
+    "gate": "compile",
+    "targets": [
+      "src/main/java/com/example/demo/legacy/LegacyOrderReportService.java"
+    ],
+    "instructions": {
+      "src/main/java/com/example/demo/legacy/LegacyOrderReportService.java": "Refactor LegacyOrderReportService to use OrderService for business logic. Remove database access and dependency injection."
+    }
+  },
+  {
+    "step": 5,
+    "name": "Write Unit Tests",
+    "gate": "test",
+    "targets": [
+      "src/test/java/com/example/demo/service/OrderServiceTest.java"
+    ],
+    "instructions": {
+      "src/test/java/com/example/demo/service/OrderServiceTest.java": "Create a unit test class OrderServiceTest. Use Mockito to mock OrderRepository and verify interactions."
+    }
+  }
+]

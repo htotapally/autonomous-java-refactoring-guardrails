@@ -7,3 +7,6 @@ target/
 *.class
 target/
 .jar-class-index.json
+.milvus_index_state.json
+__pycache__/
+bin/
