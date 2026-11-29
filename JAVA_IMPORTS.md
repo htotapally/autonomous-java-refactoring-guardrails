@@ -18,6 +18,9 @@
 - `MockitoExtension`: `import org.mockito.junit.jupiter.MockitoExtension;`
 - `Backoff`: `import org.springframework.retry.annotation.Backoff;`
 - `Collections`: `import java.util.Collections;`
+- `RowMapper`: `import org.springframework.jdbc.core.RowMapper;`
+- `NamedParameterJdbcTemplate`: `import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;`
+- `SqlParameterSource`: `import org.springframework.jdbc.core.namedparam.SqlParameterSource;`
 
 ## Static Method Imports
 - `any(`: `import static org.mockito.ArgumentMatchers.any;`
